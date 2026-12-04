@@ -168,17 +168,17 @@ fn npm_package_contraint_arg(
         // Use `=` for explicit pinning.
         format!(
             "{}@={}",
-            &dependencies_roll_args.dependency_name.0, new_version
+            dependencies_roll_args.dependency_name.0, new_version
         )
     } else if new_version.major == 0 {
         format!(
             "{}@>={}",
-            &dependencies_roll_args.dependency_name.0, new_version
+            dependencies_roll_args.dependency_name.0, new_version
         )
     } else {
         format!(
             "{}@^{}",
-            &dependencies_roll_args.dependency_name.0, new_version
+            dependencies_roll_args.dependency_name.0, new_version
         )
     }
 }
@@ -359,7 +359,7 @@ pub(crate) fn dependencies_command(dependencies_args: DependenciesArgs) -> Resul
                     if !any_rolled {
                         eprintln!(
                             "⚠️ Must already have as a dependency in order to roll versions: {}",
-                            &dependency_name.0
+                            dependency_name.0
                         )
                     }
                     Ok(())

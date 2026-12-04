@@ -355,12 +355,20 @@ fn cargo_bump_version(version_bump_magnitude: &VersionBumpMagnitude) {
         }
     }
 
-    eprintln!("Assuming `cargo-bump` is installed…");
+    eprintln!("Assuming `cargo-workspaces` is installed…");
     PrintableShellCommand::new("cargo")
-        .args(["bump", &version_bump_magnitude.to_string()])
+        .arg_each([
+            "workspaces",
+            "version",
+            "--no-git-commit",
+            "--yes",
+            "--force",
+            "*",
+            &version_bump_magnitude.to_string(),
+        ])
         .debug_print()
         .status()
-        .expect("Could not bump version using `cargo-bump`");
+        .expect("Could not use `cargo-workspaces` to set the version.");
 }
 
 fn uv_bump_version(version_bump_magnitude: &VersionBumpMagnitude) {
@@ -526,17 +534,7 @@ fn npm_set_version(version: Version) {
 }
 
 fn cargo_set_version(version: Version) {
-    eprintln!("Assuming `cargo-bump` or `cargo-workspaces` is installed…");
-    if matches!(
-        PrintableShellCommand::new("cargo")
-            .arg_each(["bump", &version.to_string()])
-            .debug_print()
-            .status()
-            .map(|status| status.success()),
-        Ok(true)
-    ) {
-        return;
-    };
+    eprintln!("Assuming `cargo-workspaces` is installed…");
     if matches!(
         PrintableShellCommand::new("cargo")
             .arg_each([
@@ -556,7 +554,7 @@ fn cargo_set_version(version: Version) {
     ) {
         return;
     };
-    panic!("Could not use `cargo-bump` or `cargo-workspaces` to set the version.");
+    panic!("Could not use `cargo-workspaces` to set the version.");
 }
 
 fn uv_set_version(version: Version) {

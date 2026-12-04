@@ -48,11 +48,11 @@ lint: lint-biome lint-typescript lint-readme-cli-check lint-clippy
 
 .PHONY: lint-biome
 lint-biome: setup-js
-	bun x -- bun-dx --package @biomejs/biome biome -- check
+	bun x --no-install -- biome check
 
 .PHONY: lint-typescript
 lint-typescript: setup-js
-	bun x -- bun-dx --package typescript tsc -- --project ./tsconfig.json
+	bun x --no-install -- tsc --project ./tsconfig.json
 
 .PHONY: lint-clippy
 lint-clippy:
@@ -60,15 +60,15 @@ lint-clippy:
 
 .PHONY: lint-readme-cli-check
 lint-readme-cli-check: setup-js ./target/debug/repo/
-	bun x -- bun-dx --package readme-cli-help readme-cli-help -- check
+	bun x --no-install -- readme-cli-help -- check
 
 .PHONY: format
 format: setup-js format-readme-cli-update
-	bun x -- bun-dx --package @biomejs/biome biome -- check --write
+	bun x --no-install -- biome check --write
 
 .PHONY: format-readme-cli-update
 format-readme-cli-update: ./target/debug/repo/
-	bun x -- bun-dx --package readme-cli-help readme-cli-help -- update
+	bun x --no-install -- readme-cli-help -- update
 
 .PHONY: install
 install:

@@ -1,7 +1,6 @@
 import { exit } from "node:process";
 import { Path } from "path-class";
 import { PrintableShellCommand } from "printable-shell-command";
-import { Temporal } from "temporal-ponyfill";
 import { MAIN_PACKAGE_FOLDER, version } from "./common.ts";
 
 const WORKFLOW_NAME = "Build release binaries";

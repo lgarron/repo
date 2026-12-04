@@ -11,7 +11,6 @@
         "path-class": ">=0.13.4",
         "printable-shell-command": "^5.3.0",
         "readme-cli-help": ">=0.5.1",
-        "temporal-ponyfill": "^0.1.1",
         "typescript": "^7.0.2",
       },
     },
@@ -182,12 +181,6 @@
     "readme-cli-help": ["readme-cli-help@0.5.1", "", { "dependencies": { "@optique/core": "^1.0.2", "@optique/run": "^1.0.2", "ajv": "^8.17.1", "path-class": ">=0.15.1", "plural-chain": ">=0.2.3", "printable-shell-command": "^5.3.1" }, "bin": { "readme-cli-help": "src/main.ts" } }, "sha512-nmUmjuUsV0lVe9B6Gk9m1aYhiMfkGcnEwJSY58feVOqB8YQcG6DxOBCXUKZYwMZ5mwd5cpK35lbnvCFzgbcrcw=="],
 
     "require-from-string": ["require-from-string@2.0.2", "", {}, "sha512-Xf0nWe6RseziFMu+Ap9biiUbmplq6S9/p+7w7YXP/JBHhrUDDUhwa+vANyubuqfZWTveU//DYVGsDG7RKL/vEw=="],
-
-    "temporal-polyfill": ["temporal-polyfill@0.3.0", "", { "dependencies": { "temporal-spec": "0.3.0" } }, "sha512-qNsTkX9K8hi+FHDfHmf22e/OGuXmfBm9RqNismxBrnSmZVJKegQ+HYYXT+R7Ha8F/YSm2Y34vmzD4cxMu2u95g=="],
-
-    "temporal-ponyfill": ["temporal-ponyfill@0.1.1", "", { "dependencies": { "temporal-polyfill": ">=0.3.0" } }, "sha512-x17AI1aCFdwgoqjog+sVIaMwaqnph03A1Cb/arW3Ru7WypncjznaezN0E0tQ/e65G5PFjxMDCkDFv6/k/jLh1Q=="],
-
-    "temporal-spec": ["temporal-spec@0.3.0", "", {}, "sha512-n+noVpIqz4hYgFSMOSiINNOUOMFtV5cZQNCmmszA6GiVFVRt3G7AqVyhXjhCSmowvQn+NsGn+jMDMKJYHd3bSQ=="],
 
     "tinyglobby": ["tinyglobby@0.2.15", "", { "dependencies": { "fdir": "^6.5.0", "picomatch": "^4.0.3" } }, "sha512-j2Zq4NyQYG5XMST4cbs02Ak8iJUdxRM0XI5QyxXuZOzKOINmWurp3smXu3y5wDcJrptwpSjgXHzIQxR0omXljQ=="],
 

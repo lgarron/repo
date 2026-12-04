@@ -5,6 +5,7 @@
   ],
   "compilerOptions": {
     "noEmit": true,
+    "lib": ["es2022", "DOM", "DOM.Iterable", "esnext.temporal"],
     "types": ["node"]
   },
   "exclude": []

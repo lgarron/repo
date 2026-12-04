@@ -71,7 +71,7 @@ Commands:
   help      Print this message or the help of the given subcommand(s)
 
 Options:
-      --ecosystem <ECOSYSTEM>  [possible values: javascript, rust]
+      --ecosystem <ECOSYSTEM>  [possible values: javascript, rust, python]
   -h, --help                   Print help
 ````
 
@@ -83,7 +83,7 @@ Publish
 Usage: repo publish [OPTIONS]
 
 Options:
-      --ecosystem <ECOSYSTEM>  [possible values: javascript, rust]
+      --ecosystem <ECOSYSTEM>  [possible values: javascript, rust, python]
   -h, --help                   Print help
 ````
 
@@ -167,7 +167,7 @@ Commands:
   help  Print this message or the help of the given subcommand(s)
 
 Options:
-      --ecosystem <ECOSYSTEM>              [possible values: javascript, rust]
-      --package-manager <PACKAGE_MANAGER>  [possible values: npm, bun, yarn, pnpm, cargo]
+      --ecosystem <ECOSYSTEM>              [possible values: javascript, rust, python]
+      --package-manager <PACKAGE_MANAGER>  [possible values: npm, bun, yarn, pnpm, cargo, uv]
   -h, --help                               Print help
 ````

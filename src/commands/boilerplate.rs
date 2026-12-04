@@ -104,7 +104,6 @@ fn publish_github_release_template() -> TemplateFile<'static> {
 }
 
 fn biome_json_template(erasable: &ErasableSyntax) -> TemplateFile<'static> {
-    dbg!(erasable);
     // TODO: Restructure `TemplateFile` for variants at the same location.
     let bytes: &[u8] = match erasable {
         ErasableSyntax::NonErasable => include_bytes!("../templates/biome.json"),

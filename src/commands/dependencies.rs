@@ -259,28 +259,12 @@ fn try_bun_add_for_roll(
     ))
 }
 
-fn bun_pm_cache_rm() -> Result<(), ()> {
-    let mut bun_command = PrintableShellCommand::new("bun");
-    bun_command.args(["pm", "cache", "rm"]);
-    let Some(_) = get_stdout(bun_command) else {
-        return Err(());
-    };
-    Ok(())
-}
-
 fn bun_add_for_roll(
     dependency_type: &NpmDependencyType,
     dependencies_roll_args: &DependenciesRollArgs,
     new_version: &Version,
 ) -> CommandStringWithNote {
     // TODO: sniff for out-of-date-cache by inspecting `stdout`.
-    if let Ok(s) = try_bun_add_for_roll(dependency_type, dependencies_roll_args, new_version) {
-        return s;
-    };
-    eprintln!(
-        "Updating the dependency version failed. Clearing `bun`'s cache and trying one more time."
-    );
-    bun_pm_cache_rm().unwrap();
     try_bun_add_for_roll(dependency_type, dependencies_roll_args, new_version).unwrap()
 }
 

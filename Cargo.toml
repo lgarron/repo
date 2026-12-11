@@ -19,7 +19,8 @@ pkg-url = "{ repo }/releases/download/v{ version }/{ name }.v{ version }.{ targe
 pkg-fmt = "bin"
 
 [dependencies]
-cargo_metadata = "0.18.1"
+cargo-workspaces = { version = "0.4.2", path = "vendor/cargo-workspaces" }
+cargo_metadata = "0.23.1"
 clap = { version = "4.5.21", features = ["derive"] }
 clap_complete = "4.5.38"
 colored = "3.0.0"

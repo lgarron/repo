@@ -4,7 +4,7 @@ use clap::Parser;
 use globset::{Error as GlobsetError, Glob};
 use std::path::Path;
 
-#[derive(Debug, Parser)]
+#[derive(Debug, Parser, Default)]
 pub struct ChangeOpt {
     // TODO: include_dirty
     /// Always include targeted crates matched by glob even when there are no changes

@@ -1,19 +1,16 @@
-use std::default;
 use std::fs::File;
 use std::process::{Command, Stdio};
 use std::{fmt::Display, process::exit};
 
-use cargo_metadata::cargo_platform::CfgExpr::True;
 use cargo_metadata::semver::Prerelease;
 use clap::{Args, Subcommand, ValueEnum};
 
 use cargo_metadata::{semver::Version, MetadataCommand};
-use cargo_workspaces::{self, ChangeOpt, GitOpt, VersionOpt};
+use cargo_workspaces::{self, Bump as CargoWorkspacesBump, ChangeOpt, GitOpt, VersionOpt};
 use printable_shell_command::PrintableShellCommand;
 use schemars::{schema_for, JsonSchema, Schema, SchemaGenerator};
 use serde::{Deserialize, Serialize};
 
-use crate::commands::version::VersionCommandType::Bump;
 use crate::common::commit_wrapped_operation::CommitWrappedOperation;
 use crate::common::config::Config;
 use crate::common::debug::DebugPrintable;
@@ -539,19 +536,19 @@ fn npm_set_version(version: Version) {
 
 fn cargo_set_version(version: Version) {
     cargo_workspaces::version::run(VersionOpt {
-        bump: Bump::Custom,
-        custom: Some(version),
+        bump: Some(CargoWorkspacesBump::Custom),
+        custom: Some(version.clone()),
         git: GitOpt {
             no_git_commit: true,
-            ..default::Default()
+            ..Default::default()
         },
         change: ChangeOpt {
             force: Some("*".to_owned()),
-            ..default::Default()
+            ..Default::default()
         },
         all: true,
         yes: true,
-        ..default::Default()
+        ..Default::default()
     })
     .unwrap();
     eprintln!("Assuming `cargo-workspaces` is installed…");

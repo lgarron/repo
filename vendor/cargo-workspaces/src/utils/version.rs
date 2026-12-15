@@ -10,7 +10,7 @@ use oclif::{
     console::Style,
     term::{TERM_ERR, TERM_OUT},
 };
-use semver::{Identifier, Version};
+use semver::{Prerelease, Version};
 
 use std::{collections::BTreeMap as Map, fs, process::exit};
 
@@ -43,7 +43,7 @@ impl Bump {
     }
 }
 
-#[derive(Debug, Parser)]
+#[derive(Debug, Parser, Default)]
 #[clap(next_help_heading = "VERSION OPTIONS")]
 pub struct VersionOpt {
     /// Increment all versions by the given explicit
@@ -133,7 +133,7 @@ impl VersionOpt {
         let new_versions = self.confirm_versions(new_versions)?;
 
         for p in &metadata.packages {
-            if !new_versions.contains_key(&p.name)
+            if !new_versions.contains_key(&p.name.to_string())
                 && p.dependencies
                     .iter()
                     .all(|x| !new_versions.contains_key(&x.name))
@@ -312,21 +312,20 @@ impl VersionOpt {
         let new_version = if selected == 6 {
             return Ok(None);
         } else if selected == 7 {
-            let custom = custom_pre(cur_version);
+            // let custom = custom_pre(cur_version);
 
             let preid = if let Some(preid) = &self.pre_id {
                 preid.clone()
             } else {
                 Input::with_theme(&theme)
-                    .with_prompt(format!(
-                        "Enter a prerelease identifier (default: '{}', yielding {})",
-                        custom.0, custom.1
-                    ))
-                    .default(custom.0.to_string())
+                    .with_prompt(format!("Enter a prerelease identifier ",))
+                    .default("dev".to_string())
                     .interact_on(&TERM_ERR)?
             };
 
-            inc_preid(cur_version, Identifier::AlphaNumeric(preid))
+            let mut new_version = cur_version.to_owned();
+            new_version.pre = Prerelease::new(&preid).expect("Invalid preid?");
+            new_version
         } else if selected == 8 {
             if let Some(version) = &self.custom {
                 version.clone()
@@ -348,81 +347,81 @@ impl VersionOpt {
     }
 }
 
-fn inc_pre(pre: &[Identifier], preid: &Option<String>) -> Vec<Identifier> {
-    match pre.first() {
-        Some(Identifier::AlphaNumeric(id)) => {
-            vec![Identifier::AlphaNumeric(id.clone()), Identifier::Numeric(0)]
-        }
-        Some(Identifier::Numeric(_)) => vec![Identifier::Numeric(0)],
-        None => vec![
-            Identifier::AlphaNumeric(
-                preid
-                    .as_ref()
-                    .map_or_else(|| "alpha".to_string(), |x| x.clone()),
-            ),
-            Identifier::Numeric(0),
-        ],
-    }
-}
+// fn inc_pre(pre: &[Identifier], preid: &Option<String>) -> Vec<Identifier> {
+//     match pre.first() {
+//         Some(Identifier::AlphaNumeric(id)) => {
+//             vec![Identifier::AlphaNumeric(id.clone()), Identifier::Numeric(0)]
+//         }
+//         Some(Identifier::Numeric(_)) => vec![Identifier::Numeric(0)],
+//         None => vec![
+//             Identifier::AlphaNumeric(
+//                 preid
+//                     .as_ref()
+//                     .map_or_else(|| "alpha".to_string(), |x| x.clone()),
+//             ),
+//             Identifier::Numeric(0),
+//         ],
+//     }
+// }
 
-fn inc_preid(cur_version: &Version, preid: Identifier) -> Version {
-    let mut version = cur_version.clone();
+// fn inc_preid(cur_version: &Version, preid: Prerelease) -> Version {
+//     let mut version = cur_version.clone();
 
-    if cur_version.pre.is_empty() {
-        version.increment_patch();
-        version.pre = vec![preid, Identifier::Numeric(0)];
-    } else {
-        match cur_version.pre.first().expect(INTERNAL_ERR) {
-            Identifier::AlphaNumeric(id) => {
-                version.pre = vec![preid.clone()];
+//     if cur_version.pre.is_empty() {
+//         version.patch += 1;
+//         version.pre = preid;
+//     } else {
+//         match cur_version.pre.first().expect(INTERNAL_ERR) {
+//             Identifier::AlphaNumeric(id) => {
+//                 version.pre = vec![preid.clone()];
 
-                if preid.to_string() == *id {
-                    match cur_version.pre.get(1) {
-                        Some(Identifier::Numeric(n)) => {
-                            version.pre.push(Identifier::Numeric(n + 1))
-                        }
-                        _ => version.pre.push(Identifier::Numeric(0)),
-                    };
-                } else {
-                    version.pre.push(Identifier::Numeric(0));
-                }
-            }
-            Identifier::Numeric(n) => {
-                if preid.to_string() == n.to_string() {
-                    version.pre.clone_from(&cur_version.pre);
+//                 if preid.to_string() == *id {
+//                     match cur_version.pre.get(1) {
+//                         Some(Identifier::Numeric(n)) => {
+//                             version.pre.push(Identifier::Numeric(n + 1))
+//                         }
+//                         _ => version.pre.push(Identifier::Numeric(0)),
+//                     };
+//                 } else {
+//                     version.pre.push(Identifier::Numeric(0));
+//                 }
+//             }
+//             Identifier::Numeric(n) => {
+//                 if preid.to_string() == n.to_string() {
+//                     version.pre.clone_from(&cur_version.pre);
 
-                    if let Some(Identifier::Numeric(n)) = version
-                        .pre
-                        .iter_mut()
-                        .rfind(|x| matches!(x, Identifier::Numeric(_)))
-                    {
-                        *n += 1;
-                    }
-                } else {
-                    version.pre = vec![preid, Identifier::Numeric(0)];
-                }
-            }
-        }
-    }
+//                     if let Some(Identifier::Numeric(n)) = version
+//                         .pre
+//                         .iter_mut()
+//                         .rfind(|x| matches!(x, Identifier::Numeric(_)))
+//                     {
+//                         *n += 1;
+//                     }
+//                 } else {
+//                     version.pre = vec![preid, Identifier::Numeric(0)];
+//                 }
+//             }
+//         }
+//     }
 
-    version
-}
+//     version
+// }
 
-fn custom_pre(cur_version: &Version) -> (Identifier, Version) {
-    let id = if let Some(id) = cur_version.pre.first() {
-        id.clone()
-    } else {
-        Identifier::AlphaNumeric("alpha".to_string())
-    };
+// fn custom_pre(cur_version: &Version) -> (Identifier, Version) {
+//     let id = if let Some(id) = cur_version.pre.first() {
+//         id.clone()
+//     } else {
+//         Identifier::AlphaNumeric("alpha".to_string())
+//     };
 
-    (id.clone(), inc_preid(cur_version, id))
-}
+//     (id.clone(), inc_preid(cur_version, id))
+// }
 
 fn inc_patch(mut cur_version: Version) -> Version {
     if !cur_version.pre.is_empty() {
-        cur_version.pre.clear();
+        cur_version.pre = Prerelease::EMPTY;
     } else {
-        cur_version.increment_patch();
+        cur_version.patch += 1;
     }
 
     cur_version
@@ -430,9 +429,9 @@ fn inc_patch(mut cur_version: Version) -> Version {
 
 fn inc_minor(mut cur_version: Version) -> Version {
     if !cur_version.pre.is_empty() && cur_version.patch == 0 {
-        cur_version.pre.clear();
+        cur_version.pre = Prerelease::EMPTY;
     } else {
-        cur_version.increment_minor();
+        cur_version.minor += 1;
     }
 
     cur_version
@@ -440,15 +439,15 @@ fn inc_minor(mut cur_version: Version) -> Version {
 
 fn inc_major(mut cur_version: Version) -> Version {
     if !cur_version.pre.is_empty() && cur_version.patch == 0 && cur_version.minor == 0 {
-        cur_version.pre.clear();
+        cur_version.pre = Prerelease::EMPTY;
     } else {
-        cur_version.increment_major();
+        cur_version.major += 1;
     }
 
     cur_version
 }
 
-fn version_items(cur_version: &Version, preid: &Option<String>) -> Vec<(String, Option<Version>)> {
+fn version_items(cur_version: &Version, _preid: &Option<String>) -> Vec<(String, Option<Version>)> {
     let mut items = vec![];
 
     let v = inc_patch(cur_version.clone());
@@ -460,20 +459,20 @@ fn version_items(cur_version: &Version, preid: &Option<String>) -> Vec<(String, 
     let v = inc_major(cur_version.clone());
     items.push((format!("Major ({})", &v), Some(v)));
 
-    let mut v = cur_version.clone();
-    v.increment_patch();
-    v.pre = inc_pre(&cur_version.pre, preid);
-    items.push((format!("Prepatch ({})", &v), Some(v)));
+    // let mut v = cur_version.clone();
+    // v.patch += 1;
+    // v.pre = inc_pre(&cur_version.pre, preid);
+    // items.push((format!("Prepatch ({})", &v), Some(v)));
 
-    let mut v = cur_version.clone();
-    v.increment_minor();
-    v.pre = inc_pre(&cur_version.pre, preid);
-    items.push((format!("Preminor ({})", &v), Some(v)));
+    // let mut v = cur_version.clone();
+    // v.minor += 1;
+    // v.pre = inc_pre(&cur_version.pre, preid);
+    // items.push((format!("Preminor ({})", &v), Some(v)));
 
-    let mut v = cur_version.clone();
-    v.increment_major();
-    v.pre = inc_pre(&cur_version.pre, preid);
-    items.push((format!("Premajor ({})", &v), Some(v)));
+    // let mut v = cur_version.clone();
+    // v.major += 1;
+    // v.pre = inc_pre(&cur_version.pre, preid);
+    // items.push((format!("Premajor ({})", &v), Some(v)));
 
     items
 }

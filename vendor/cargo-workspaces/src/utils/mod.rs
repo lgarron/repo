@@ -1,8 +1,6 @@
-mod basic_checks;
 mod cargo;
 mod changable;
 mod config;
-mod dag;
 mod dev_dep_remover;
 mod error;
 mod git;
@@ -11,21 +9,14 @@ mod pkg;
 mod publish;
 mod version;
 
-pub use basic_checks::basic_checks;
-pub use cargo::{cargo, cargo_config_get, change_versions, rename_packages};
+pub use cargo::{cargo, change_versions};
 pub use changable::{ChangeData, ChangeOpt};
 pub use config::{read_config, PackageConfig, WorkspaceConfig};
-pub use dag::dag;
-pub use dev_dep_remover::{should_remove_dev_deps, DevDependencyRemover};
-pub(crate) use error::{debug, info, warn};
-pub use error::{get_debug, set_debug, Error};
+pub(crate) use error::{debug, info};
+pub use error::{get_debug, Error};
 pub use git::{git, GitOpt};
-pub use list::{list, ListOpt, ListPublicOpt};
-pub use pkg::{get_pkgs, is_private, Pkg};
-pub use publish::{
-    create_http_client, filter_private, is_published, package_registry, RegistryOpt,
-};
-pub use version::VersionOpt;
+pub use pkg::{get_pkgs, Pkg};
+pub use version::{Bump, VersionOpt};
 
 pub type Result<T = ()> = std::result::Result<T, Error>;
 

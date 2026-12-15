@@ -15,10 +15,6 @@ pub fn get_debug() -> bool {
     DEBUG.load(Ordering::Relaxed)
 }
 
-pub fn set_debug() {
-    DEBUG.store(true, Ordering::Relaxed);
-}
-
 macro_rules! _debug {
     ($desc:literal, $val:expr) => {{
         if $crate::utils::get_debug() {
@@ -59,7 +55,7 @@ macro_rules! _warn {
 
 pub(crate) use _debug as debug;
 pub(crate) use _info as info;
-pub(crate) use _warn as warn;
+// pub(crate) use _warn as warn;
 
 #[derive(Error, Debug)]
 pub enum Error {
@@ -149,7 +145,7 @@ pub enum Error {
     WorkspaceBadFormat(String),
 
     #[error("{0}")]
-    Semver(#[from] semver::ReqParseError),
+    Semver(#[from] semver::Error),
     #[error("{0}")]
     Glob(#[from] glob::GlobError),
     #[error("{0}")]

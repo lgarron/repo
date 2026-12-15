@@ -122,67 +122,6 @@ pub fn cargo<'a>(
     ))
 }
 
-pub fn cargo_config_get(root: &Utf8Path, name: &str) -> Result<String> {
-    // You know how we sometimes have to make the best of an unfortunate
-    // situation? This is one of those situations.
-    //
-    // In order to support private registries, we need to know the URL of their
-    // index. That's stored in a `.cargo/config.toml` file, which could be in
-    // the `root` directory, or someplace else, like `~/.cargo/config.toml`.
-    //
-    // In order to match cargo's lookup strategy, the best option is to use
-    // `cargo config get`. However, that's unstable. Since we don't want
-    // cargo-workspaces to require nightly, we can use two combined escape
-    // hatches:
-    //
-    // 1. Set the `RUSTC_BOOTSTRAP` environment variable to `1`
-    // 2. Pass `-Z unstable-options` to cargo
-    //
-    // This works because stable rustc versions contain exactly the same code as
-    // nightly versions, but all the nightly features are gated. This allows
-    // stable rustc versions to recognize nightly features and tell you: "no, you
-    // need a nightly for this". But rustc should be able to compile rustc, and
-    // the rustc codebase uses nightly features, so `RUSTC_BOOTSTRAP` removes that
-    // gating.
-    //
-    // This is generally frowned upon (it's only supposed to be used to
-    // bootstrap rustc), but here it's _just_ to get access to `cargo config`,
-    // we're not actually building crates with
-    // rustc-stable-masquerading-as-nightly.
-
-    debug!("cargo config get", name);
-
-    let args = vec!["-Z", "unstable-options", "config", "get", name];
-    let env = &[("RUSTC_BOOTSTRAP", "1")];
-
-    let (stdout, _) = cargo(root, &args, env)?;
-
-    // `cargo config get` returns TOML output, like so:
-    //
-    //      $ RUSTC_BOOTSTRAP=1 cargo -Z unstable-options config get registries.foobar.index
-    //      registries.foobar.index = "https://dl.cloudsmith.io/basic/some-org/foobar/cargo/index.git"
-    //
-    // The right thing to do is probably to pull in a TOML crate, but since the
-    // output is so predictable, and in the interest of keeping dependencies low,
-    // we just do some text wrangling instead:
-
-    // tokens is ["registries.foobar.index", "\"some-url\""]
-    let tokens = stdout
-        .split(" = ")
-        .map(|x| x.to_string())
-        .collect::<Vec<_>>();
-
-    // value is "\"some-url\""
-    let value = tokens.get(1).ok_or(Error::BadConfigGetOutput(stdout))?;
-
-    // we return "some-url"
-    Ok(value
-        .trim()
-        .trim_start_matches('"')
-        .trim_end_matches('"')
-        .into())
-}
-
 #[derive(Debug)]
 enum Context {
     Beginning,
@@ -205,19 +144,6 @@ fn edit_version(
         } else if !VersionReq::parse(&caps[3])?.matches(new_version) {
             new_lines.push(format!("{}{}{}", &caps[1], new_version, &caps[4]));
         }
-    }
-
-    Ok(())
-}
-
-fn rename_dep(
-    caps: Captures,
-    new_lines: &mut Vec<String>,
-    renames: &Map<String, String>,
-    name_index: usize,
-) -> Result {
-    if let Some(new_name) = renames.get(&caps[name_index]) {
-        new_lines.push(format!("{}{}{}", &caps[1], new_name, &caps[3]));
     }
 
     Ok(())
@@ -292,64 +218,6 @@ where
     }
 
     Ok(new_lines.join(if manifest.contains(CRLF) { CRLF } else { LF }))
-}
-
-pub fn rename_packages(
-    manifest: String,
-    pkg_name: &str,
-    renames: &Map<String, String>,
-) -> Result<String> {
-    parse(
-        manifest,
-        true,
-        |line, new_lines| {
-            if let Some(to) = renames.get(pkg_name) {
-                if let Some(caps) = NAME.captures(line) {
-                    new_lines.push(format!("{}{}{}", &caps[1], to, &caps[3]));
-                }
-            }
-
-            Ok(())
-        },
-        |line, new_lines| {
-            if let Some(caps) = DEP_DIRECT_NAME.captures(line) {
-                if let Some(new_name) = renames.get(&caps[2]) {
-                    new_lines.push(format!(
-                        "{}{{ version = {}, package = \"{}\" }}{}",
-                        &caps[1], &caps[3], new_name, &caps[4]
-                    ));
-                }
-            } else if let Some(caps) = DEP_OBJ_RENAME_NAME.captures(line) {
-                rename_dep(caps, new_lines, renames, 2)?;
-            } else if let Some(caps) = DEP_OBJ_NAME.captures(line) {
-                if let Some(new_name) = renames.get(&caps[2]) {
-                    if WORKSPACE_KEY.captures(&caps[3]).is_none() {
-                        new_lines.push(format!(
-                            "{}, package = \"{}\"{}",
-                            &caps[1], new_name, &caps[4]
-                        ));
-                    }
-                }
-            }
-
-            Ok(())
-        },
-        |_, line, new_lines| {
-            if let Some(caps) = PACKAGE.captures(line) {
-                rename_dep(caps, new_lines, renames, 2)?;
-                Ok(Some(Context::DontCare))
-            } else {
-                Ok(None)
-            }
-        },
-        |dep, new_lines| {
-            if let Some(new_name) = renames.get(dep) {
-                new_lines.push(format!("package = \"{}\"", new_name));
-            }
-
-            Ok(())
-        },
-    )
 }
 
 pub fn change_versions(

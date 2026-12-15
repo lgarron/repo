@@ -31,7 +31,7 @@ pub fn git(root: &Utf8PathBuf, args: &[&str]) -> Result<(ExitStatus, String, Str
     ))
 }
 
-#[derive(Debug, Parser)]
+#[derive(Debug, Parser, Default)]
 #[clap(next_help_heading = "GIT OPTIONS")]
 pub struct GitOpt {
     /// Do not commit version changes

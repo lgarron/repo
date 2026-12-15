@@ -54,7 +54,7 @@ pub fn get_pkgs(metadata: &Metadata, all: bool) -> Result<Vec<Pkg>> {
 
             pkgs.push(Pkg {
                 id: pkg.id.clone(),
-                name: pkg.name.clone(),
+                name: pkg.name.to_string(),
                 version: pkg.version.clone(),
                 location: metadata.workspace_root.join(loc).into(),
                 path: loc.into(),
